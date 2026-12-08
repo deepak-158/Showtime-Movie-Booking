@@ -1,0 +1,74 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: showtime-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/showtime}
+    username: ${DB_USER:showtime}
+    password: ${DB_PASSWORD:showtime}
+  jpa:
+    open-in-view: false          # no lazy loading in controllers; services return DTOs
+    hibernate:
+      ddl-auto: validate         # Flyway owns the schema, Hibernate only verifies it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  timezone: Asia/Kolkata
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}   # used in email links
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-in-production-0123456789}
+    ttl-minutes: 15              # short-lived access token; refresh token keeps the session alive
+  auth:
+    refresh-ttl-days: 30
+    cookie-secure: ${COOKIE_SECURE:false}          # set true behind HTTPS
+    require-verified-email: ${REQUIRE_VERIFIED_EMAIL:false}
+    verify-ttl-hours: 48
+    reset-ttl-minutes: 30
+  mail:
+    enabled: ${MAIL_ENABLED:false}                 # false: emails are written to the log instead
+    from: ${MAIL_FROM:Showtime <no-reply@showtime.dev>}
+  sms:
+    url: ${SMS_URL:}                               # empty: SMS is written to the log instead
+    api-key: ${SMS_API_KEY:}
+  storage:
+    dir: ${UPLOAD_DIR:./uploads}
+  review:
+    require-watched: ${REVIEW_REQUIRE_WATCHED:false}   # true: only after the show has started
+  booking:
+    hold-minutes: 5
+    max-seats: 6
+    cancel-cutoff-hours: 2
+    premium-multiplier: 1.5
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  admin:
+    name: Platform Admin
+    email: ${ADMIN_EMAIL:admin@showtime.dev}
+    password: ${ADMIN_PASSWORD:Admin@123}
+  seed-demo-data: ${SEED_DEMO:true}

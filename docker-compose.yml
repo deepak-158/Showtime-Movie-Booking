@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: showtime
+      POSTGRES_USER: showtime
+      POSTGRES_PASSWORD: showtime
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U showtime -d showtime"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Catches every email the app sends, so you can open verification links and tickets in a browser.
+  # Inbox: http://localhost:8025. Start the API with MAIL_ENABLED=true to use it.
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  # Optional: run the whole stack with `docker compose --profile full up --build`
+  api:
+    profiles: ["full"]
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/showtime
+      DB_USER: showtime
+      DB_PASSWORD: showtime
+      JWT_SECRET: change-this-to-a-long-random-string-before-deploying
+      CORS_ORIGINS: http://localhost:8081
+      FRONTEND_URL: http://localhost:8081
+      MAIL_ENABLED: "true"
+      MAIL_HOST: mailhog
+      UPLOAD_DIR: /data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "8080:8080"
+
+  web:
+    profiles: ["full"]
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8081:80"
+
+volumes:
+  pgdata:
+  uploads:
